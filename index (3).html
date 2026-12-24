@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Записи беспечного поэта</title>
+<style>
+:root{--bg:#090909;--panel:#121212;--text:#f5f2eb;--muted:#aaa49a;--gold:#d7b56d;--gold2:#f0d99e;--line:rgba(215,181,109,.22);--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(ellipse at 85% 0%,rgba(181,139,65,.16),transparent 35%),var(--bg);color:var(--text);font:15px/1.6 system-ui,sans-serif}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(900px,calc(100% - 32px));margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;padding:20px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+header b{color:var(--gold);font:italic 18px var(--serif)}
+.hero{padding:70px 0}
+.eyebrow{color:var(--gold);text-transform:uppercase;letter-spacing:.2em;font-size:11px;font-weight:700}
+h1{font:400 clamp(40px,9vw,76px)/1.08 var(--serif);margin:16px 0}
+h1 i{color:var(--gold)}
+h2{font:400 30px var(--serif);margin:6px 0 20px}
+section{padding:52px 0;border-top:1px solid var(--line)}
+.btn{display:inline-block;padding:13px 20px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--text);font:700 13px system-ui,sans-serif;cursor:pointer;margin:6px 6px 0 0}
+.btn.primary{background:linear-gradient(135deg,var(--gold2),#bd9650);color:#17130b}
+.card{border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,rgba(215,181,109,.09),var(--panel));padding:26px}
+#line{font:italic 23px/1.5 var(--serif);min-height:105px;margin:0 0 12px;white-space:pre-line}
+.words{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.word{border:1px solid var(--line);border-radius:99px;background:none;color:var(--text);padding:8px 14px;font:16px var(--serif);cursor:pointer}
+#poem{font:italic 22px var(--serif);min-height:70px;color:var(--gold2)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.grid p{color:var(--muted);margin:0}.grid h3{font:400 20px var(--serif);margin:0 0 6px}
+footer{padding:28px 0;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}
+.rv{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}.rv.on{opacity:1;transform:none}
+.btn,.word{transition:transform .2s,border-color .2s}.btn:hover,.word:hover{border-color:var(--gold);transform:translateY(-2px)}.btn:active,.word:active{transform:scale(.96)}
+:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+#cv{display:block;margin-bottom:8px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rv{opacity:1;transform:none;transition:none}}
+</style>
+</head>
+<body>
+<header class="wrap"><b>✒ Беспечный поэт</b><a href="https://t.me/carefree_poet_records" target="_blank" rel="noopener">Telegram ↗</a></header>
+<main class="wrap">
+<div class="hero">
+  <div class="eyebrow">Телеграм-канал</div>
+  <h1>Записи <i>беспечного</i> поэта</h1>
+  <p>Место для строк, настроений и мыслей, которые жалко потерять.</p>
+  <a class="btn primary" href="https://t.me/carefree_poet_records" target="_blank" rel="noopener">Читать канал</a>
+  <a class="btn" href="#oracle">Вытянуть строчку</a>
+</div>
+<section id="oracle">
+  <div class="eyebrow">Поэтическое гадание</div><h2>Ваша строчка на сегодня</h2>
+  <div class="card"><p id="line" aria-live="polite">Задумайте вопрос и нажмите на кнопку.</p><button class="btn primary" id="draw">Открыть страницу</button></div>
+</section>
+<section id="dots">
+  <div class="eyebrow">Живые точки</div><h2>Книга и сфера</h2>
+  <div class="card" style="padding:12px;text-align:center">
+    <canvas id="cv" role="img" aria-label="Книга или сфера из точек" style="width:100%;height:360px;touch-action:none;cursor:grab"></canvas>
+    <button class="btn" id="book">Книга</button><button class="btn" id="ball">Сфера</button><button class="btn" id="flip">Рассыпать</button><br><button class="btn" id="mode">Режим: двигаю точки</button><button class="btn" id="keep">Оставлять на месте: нет</button>
+    <p style="color:var(--muted);font-size:12px">Водите пальцем по точкам: их можно тащить, перемешивать и рисовать ими. Чтобы повернуть фигуру, переключите режим.</p>
+  </div>
+</section>
+<section>
+  <div class="eyebrow">Мастерская</div><h2>Соберите своё стихотворение</h2>
+  <div class="card">
+    <div class="words" id="words"></div>
+    <p id="poem" aria-live="polite">Нажимайте на слова…</p>
+    <button class="btn" id="undo">Отменить слово</button><button class="btn" id="nl">Новая строка</button><button class="btn" id="copy">Скопировать</button><button class="btn" id="clear">Стереть</button>
+  </div>
+</section>
+<section>
+  <div class="eyebrow">О чём записи</div><h2>Между строк</h2>
+  <div class="grid">
+    <div class="card"><h3>☾ Тишина</h3><p>Для вечеров, когда хочется замедлиться.</p></div>
+    <div class="card"><h3>❦ Чувства</h3><p>О том, что трудно сказать вслух.</p></div>
+    <div class="card"><h3>☼ Лёгкость</h3><p>Беспечность как способ замечать красоту.</p></div>
+  </div>
+</section>
+<section>
+  <h2>Загляните в тетрадь поэта</h2>
+  <a class="btn primary" href="https://t.me/carefree_poet_records" target="_blank" rel="noopener">@carefree_poet_records ↗</a>
+</section>
+</main>
+<footer class="wrap">© 2026 Записи беспечного поэта</footer>
+<script>
+const $=id=>document.getElementById(id);
+const lines=["Не торопи рассвет —\nон знает дорогу к окну.","Всё, что ты ищешь в шуме,\nждёт тебя в тишине.","Пусть ветер унесёт черновики:\nглавное уже внутри.","Сегодня можно быть неточным,\nкак рифма, но живым.","Одно тёплое слово\nдлиннее самой долгой зимы.","Иди без карты —\nу сердца свой почерк."];
+let last=-1;
+$('draw').onclick=()=>{let i;do{i=Math.random()*lines.length|0}while(i===last);last=i;$('line').textContent=lines[i];};
+let poem='';
+const show=()=>$('poem').textContent=poem||'Нажимайте на слова…';
+$('poem').style.whiteSpace='pre-line';
+'ночь свет ветер сердце я ты тихо снова помню лечу молчит поёт в и над окном'.split(' ').forEach(w=>{
+  const b=document.createElement('button');b.className='word';b.textContent=w;
+  b.onclick=()=>{poem+=(poem&&!poem.endsWith('\n')?' ':'')+w;show();};
+  $('words').append(b);
+});
+$('nl').onclick=()=>{if(poem&&!poem.endsWith('\n'))poem+='\n';show();};
+$('clear').onclick=()=>{poem='';show();};
+$('copy').onclick=async e=>{
+  if(!poem)return;
+  try{await navigator.clipboard.writeText(poem);e.target.textContent='Скопировано ✓';}
+  catch{e.target.textContent='Выделите текст вручную';}
+  setTimeout(()=>e.target.textContent='Скопировать',1800);
+};
+const cv=$('cv'),g=cv.getContext('2d'),R=Math.random,N=9000,TEXT=4200;
+const tc=document.createElement('canvas');tc.width=640;tc.height=400;
+const t2=tc.getContext('2d',{willReadFrequently:true});
+t2.textAlign='center';t2.textBaseline='middle';t2.fillStyle=t2.strokeStyle='#000';
+t2.font='italic bold 76px Georgia, serif';t2.fillText('Записи',165,185,270);
+t2.font='italic bold 58px Georgia, serif';t2.fillText('беспечного',475,155,270);
+t2.font='italic bold 76px Georgia, serif';t2.fillText('поэта',475,238,270);
+t2.font='34px Georgia, serif';t2.fillText('❦',165,100);t2.fillText('❦',165,280);
+t2.fillRect(90,240,150,3);t2.fillRect(400,295,150,3);
+const pix=t2.getImageData(0,0,640,400).data,ink=[];
+for(let y=0;y<400;y+=2)for(let x=0;x<640;x+=2)if(pix[(y*640+x)*4+3]>120)ink.push([x,y]);
+const lift=X=>{const a=Math.min(1,Math.abs(X)/1.5);return .3*Math.sin(Math.PI*Math.pow(a,.6))-.12;};
+const surf=(X,Y,dz,col,al,size)=>[X,Y+.05*Math.sin(Math.PI*Math.min(1,Math.abs(X)/1.5)),lift(X)+dz,col,al,size];
+const book=[],ball=[];
+for(let i=0;i<N;i++){
+  const side=R()<.5?-1:1,u=R();
+  if(i<TEXT){const q=ink[Math.floor(i*ink.length/TEXT)];
+    book.push(surf((q[0]/640-.5)*3,(q[1]/400-.5)*1.9,.04,'#fff4cf',1,1.7));}
+  else if(i<6200)book.push(surf(side*u*1.5,(R()-.5)*1.9,0,'#b89a62',.3,1.2));
+  else if(i<7400){const top=R()<.5?-.95:.95;
+    book.push(i%3?surf(side*u*1.5,top,0,'#f0d99e',.85,1.4):surf(side*1.5,(R()-.5)*1.9,0,'#f0d99e',.85,1.4));}
+  else if(i<8200){const k=1+i%3;
+    book.push(surf(side*u*(1.5+k*.012),.95+k*.035,-k*.035,'#d7b56d',.6,1.2));}
+  else if(i<8800){const m=R();
+    book.push(m<.6?[side*u*1.62,(R()<.5?-1.04:1.11),lift(u*1.5)-.18,'#9c6b35',.95,1.8]:[side*1.62,-1.04+R()*2.15,-.27,'#9c6b35',.95,1.8]);}
+  else book.push([(R()-.5)*.03,-.97+R()*2.1,-.14,'#f0d99e',.9,1.5]);
+  const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),an=i*2.39996;
+  ball.push([Math.cos(an)*r*1.15,y*1.15,Math.sin(an)*r*1.15,i%7?'#d7b56d':'#fff4cf',.9,1.4]);
+}
+const pts=book.map(()=>({x:R()*6-3,y:R()*4-2,z:R()*4-2,d:[R()-.5,R()-.5,R()-.5],k:.04+R()*.05,ox:0,oy:0,vx:0,vy:0,sx:0,sy:0,ph:R()*6.28}));
+let move=true,keep=false;const fingers=new Map();
+const home=()=>pts.forEach(p=>{p.ox=p.oy=p.vx=p.vy=0;});
+let shape=book,rot=0,tilt=0,px=null,py=0,moved=0,hit=-1e9,seen=true,held=0;
+const scatter=()=>{if(performance.now()-hit>4000)hit=performance.now();};
+const pick=sh=>{shape=sh;rot=0;home();$('book').classList.toggle('primary',sh===book);$('ball').classList.toggle('primary',sh===ball);};
+$('book').onclick=()=>pick(book);$('ball').onclick=()=>pick(ball);$('flip').onclick=scatter;pick(book);
+$('mode').onclick=e=>{move=!move;e.target.textContent=move?'Режим: двигаю точки':'Режим: кручу фигуру';};
+$('keep').onclick=e=>{keep=!keep;e.target.textContent='Оставлять на месте: '+(keep?'да':'нет');};
+const at=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top,dx:0,dy:0};};
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,at(e));px=e.clientX;py=e.clientY;};
+cv.onpointermove=e=>{
+  const f=fingers.get(e.pointerId);if(!f)return;
+  const n=at(e);f.dx+=n.x-f.x;f.dy+=n.y-f.y;f.x=n.x;f.y=n.y;
+  if(!move){rot+=(e.clientX-px)*.01;tilt=Math.max(-.6,Math.min(.6,tilt+(e.clientY-py)*.005));}
+  px=e.clientX;py=e.clientY;
+};
+cv.onpointerup=cv.onpointercancel=e=>{fingers.delete(e.pointerId);if(!fingers.size){px=null;held=performance.now();}};
+new IntersectionObserver(e=>seen=e[0].isIntersecting).observe(cv);
+function draw(t){
+  requestAnimationFrame(draw);
+  if(!seen)return;
+  const W=cv.clientWidth,H=cv.clientHeight,D=Math.min(2,devicePixelRatio||1);
+  if(cv.width!==Math.round(W*D)){cv.width=Math.round(W*D);cv.height=Math.round(H*D);}
+  g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W,H);
+  if(px===null&&t-held>1500&&!keep){
+    if(shape===ball)rot+=.005;else rot+=(Math.sin(t/2200)*.18-rot)*.03;
+    tilt*=.97;
+  }
+  const e=(t-hit)/4000,w=e<1?Math.sin(Math.PI*e)**2:0;
+  const c=Math.cos(rot),s=Math.sin(rot),ct=Math.cos(.28+tilt),st=Math.sin(.28+tilt);
+  const S=shape===book?Math.min(W/3.5,H/2.6):Math.min(W/3,H/3);
+  pts.forEach((p,i)=>{
+    const q=shape[i];
+    p.x+=(q[0]+p.d[0]*w*3-p.x)*p.k;p.y+=(q[1]+p.d[1]*w*3-p.y)*p.k;p.z+=(q[2]+p.d[2]*w*3-p.z)*p.k;
+    const x=p.x*c+p.z*s,z=p.z*c-p.x*s,y=p.y*ct-z*st,dz=p.y*st+z*ct,f=5/(5-dz);
+    g.globalAlpha=q[4];g.fillStyle=q[3];
+    const size=q[5]*Math.min(1,S/150+.2)*f;
+    const bx=W/2+x*S*f,by=H/2+y*S*f;
+    if(move)for(const fg of fingers.values()){
+      const dx=bx+p.ox-fg.x,dy=by+p.oy-fg.y,d2=dx*dx+dy*dy;
+      if(d2<1600){
+        const n=1-Math.sqrt(d2)/40;
+        p.ox+=fg.dx*n;p.oy+=fg.dy*n;
+        p.vx+=dx*n*.02+(R()-.5)*n;p.vy+=dy*n*.02+(R()-.5)*n;
+      }
+    }
+    if(!keep){p.vx-=p.ox*.006;p.vy-=p.oy*.006;}
+    p.vx*=.9;p.vy*=.9;p.ox+=p.vx;p.oy+=p.vy;
+    g.fillRect(bx+p.ox+Math.sin(t/600+p.ph)*.7,by+p.oy+Math.cos(t/700+p.ph)*.7,size,size);
+  });
+  fingers.forEach(f=>{f.dx=f.dy=0;});
+}
+requestAnimationFrame(draw);
+
+document.querySelectorAll('section').forEach(el=>{
+  el.classList.add('rv');
+  new IntersectionObserver((en,o)=>{if(en[0].isIntersecting){el.classList.add('on');o.disconnect();}},{threshold:.08}).observe(el);
+});
+$('undo').onclick=()=>{poem=poem.replace(/(\S+|\n) ?$/,'').replace(/ $/,'');show();};
+$('draw').addEventListener('click',()=>$('line').animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:600,easing:'ease-out'}));
+</script>
+</body>
+</html>
